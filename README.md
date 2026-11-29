@@ -88,8 +88,9 @@ func (s *Share) Stop() error
 
 ## Known limits
 
-- exFAT in go-filesystems has no `Sync` on its writer, so an SMB FLUSH does
-  not reach the device. Commit relies on the `Every` tick.
+- With go-filesystems/exfat v0.8.0 or later a client FLUSH reaches the
+  device's `Sync` (tested). A flush is not a full commit: the owner's `Commit`
+  still runs on the `Every` tick only.
 - Only exFAT is served by default; pass `Options.Open` for another filesystem.
 - The mount backend is macOS today (go-fileshare/automount); on other systems
   `Mount: true` returns that package's error and serving without mounting
