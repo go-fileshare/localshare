@@ -428,6 +428,40 @@ func TestNetworkRequiresSigningAndEncryption(t *testing.T) {
 	}
 }
 
+// A client FLUSH reaches the device's Sync: exfat v0.8.0 forwards Sync to the
+// backing it was opened over (before, the flush stopped at the filesystem).
+// There is no Every here, so no tick can be the one that synced.
+func TestClientFlushReachesDeviceSync(t *testing.T) {
+	f := newImage(t, true)
+	d := &syncDevice{Borrowed: volume.File(f)}
+	c := &creds{}
+	s, err := ServeDevice(context.Background(), d, Options{Name: "vault", Credential: c.sink})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { s.Stop() })
+	fs, err := dial(t, s, c, 0x0311, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	h, err := fs.Create("flushed.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := h.Write([]byte("durable")); err != nil {
+		t.Fatal(err)
+	}
+	before := d.syncs.Load()
+	if err := h.Sync(); err != nil {
+		t.Fatal(err)
+	}
+	if d.syncs.Load() == before {
+		t.Fatal("a client flush did not reach the device's Sync")
+	}
+	h.Close()
+	fs.Umount()
+}
+
 // On loopback signing is required and nothing more: encryption is not
 // imposed, so a 2.1 client that signs is served.
 func TestLoopbackRequiresSigningOnly(t *testing.T) {

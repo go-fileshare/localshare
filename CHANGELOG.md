@@ -3,6 +3,12 @@
 All notable changes to this module. Versions follow semver; below v1, a
 breaking change raises the MINOR.
 
+## v0.1.1
+
+- go-filesystems/exfat v0.8.0: a client FLUSH now reaches the
+  `volume.Borrowed`'s `Sync`; a test asserts it (it fails on exfat v0.7.1).
+  `Commit` stays on the `Every` tick.
+
 ## v0.1.0
 
 First release: the generic half of `go-theca/theca`'s `share` package (theca
