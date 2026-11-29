@@ -3,6 +3,19 @@
 All notable changes to this module. Versions follow semver; below v1, a
 breaking change raises the MINOR.
 
+## v0.2.0
+
+- `(*Share).Reveal() error`: opens the mounted share in the file manager
+  through go-fileshare/automount v0.2.0 `Mounted.Reveal` (argv only, no
+  shell). `ErrNotMounted` (the automount one) when `Options.Mount` was false
+  or after `Stop`.
+- `(*Share).RevealPassword(func([]byte))`: hands a copy of the password to the
+  callback and wipes it when the callback returns, for a "show password"
+  button without a Go string the package keeps. The Share's own copy is wiped
+  at `Stop` (which waits for a running callback); the callback is not called
+  after `Stop`.
+- automount v0.2.0.
+
 ## v0.1.1
 
 - go-filesystems/exfat v0.8.0: a client FLUSH now reaches the

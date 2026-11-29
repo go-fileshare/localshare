@@ -581,9 +581,15 @@ type fakeMount struct {
 	unmounted bool
 	unmountTo error
 	order     *[]string
+	reveals   atomic.Int64
+	revealErr error
 }
 
 func (m *fakeMount) Path() string { return "/Volumes/vault" }
+func (m *fakeMount) Reveal() error {
+	m.reveals.Add(1)
+	return m.revealErr
+}
 func (m *fakeMount) Unmount(ctx context.Context) error {
 	if ctx.Err() != nil {
 		return ctx.Err() // a stopped context must not reach the unmount
