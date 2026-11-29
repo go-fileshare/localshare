@@ -14,8 +14,9 @@
 //     credential for a fixed name on 127.0.0.1, which made the second mount
 //     of a session fail with errno 80), and one random 24-byte password. The
 //     password is held as bytes, never as a string the package keeps; it
-//     reaches the owner through a Credential sink and the OS mount service,
-//     and is wiped when Serve returns.
+//     reaches the owner through a Credential sink and the OS mount service.
+//     The copy the Share keeps for RevealPassword (a "show password" button)
+//     is wiped at Stop.
 //   - The address must be loopback unless Options.Network is set. Every
 //     session signs; beyond loopback, signing and encryption are both
 //     required (MS-SMB2 3.3.5.4 and 3.3.5.5, 3.3.5.2.11).
@@ -40,10 +41,12 @@ import (
 	"io"
 	"net"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"time"
 
+	"github.com/go-fileshare/automount"
 	exfat "github.com/go-filesystems/exfat"
 	filesystem "github.com/go-filesystems/interface"
 	"github.com/go-filesystems/smb"
@@ -68,6 +71,11 @@ const unmountTimeout = 30 * time.Second
 // ErrNoFilesystem is returned (wrapped) by ServeDevice when the default
 // opener finds no exFAT filesystem on the device.
 var ErrNoFilesystem = errors.New("the device holds no exFAT filesystem")
+
+// ErrNotMounted is returned by Share.Reveal when the share was not mounted
+// (Options.Mount false) or has been stopped. It is automount.ErrNotMounted,
+// so errors.Is matches either.
+var ErrNotMounted = automount.ErrNotMounted
 
 // Credential is what a share's account is, handed once to Options.Credential.
 // It never contains user information in the URL.
@@ -167,6 +175,7 @@ func (o Options) check() error {
 type mounted interface {
 	Path() string
 	Unmount(ctx context.Context) error
+	Reveal() error
 }
 
 // serveSMB is a seam the tests replace.
@@ -181,6 +190,10 @@ type Share struct {
 	mnt  mounted
 	srv  *smb.Server
 	fsys io.Closer
+
+	mu      sync.RWMutex // guards pw and stopped
+	pw      []byte       // the Share's own copy, for RevealPassword; wiped at Stop
+	stopped bool
 
 	stopCh   chan struct{}
 	done     chan struct{}
@@ -282,7 +295,7 @@ func Serve(ctx context.Context, fsys filesystem.Filesystem, o Options) (*Share, 
 	}
 	s := &Share{
 		url: u.String(), addr: ln.Addr().String(), user: user, srv: srv, fsys: fsys,
-		stopCh: make(chan struct{}), done: make(chan struct{}),
+		pw: slices.Clone(pw), stopCh: make(chan struct{}), done: make(chan struct{}),
 	}
 	served := make(chan error, 1)
 	// The function is read here, not in the goroutine: a test replaces
@@ -354,9 +367,38 @@ func (s *Share) URL() string { return s.url }
 func (s *Share) Addr() string { return s.addr }
 
 // User is the account name of this share: the prefix and 8 random characters,
-// different for every Serve. There is deliberately no password accessor: the
-// password exists only in the Credential sink call.
+// different for every Serve. There is deliberately no password accessor that
+// returns a string: see Credential and RevealPassword.
 func (s *Share) User() string { return s.user }
+
+// RevealPassword calls fn with a copy of the account password, for a "show
+// password" button. The copy is wiped as soon as fn returns, so fn must not
+// keep or retain it, and must convert it to a string only for as long as it
+// is shown. fn is not called when the share has been stopped (the password
+// is wiped at Stop), and Stop waits for a running fn. Calling Stop from fn
+// deadlocks.
+func (s *Share) RevealPassword(fn func(password []byte)) {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.stopped {
+		return
+	}
+	cp := slices.Clone(s.pw)
+	defer clear(cp)
+	fn(cp)
+}
+
+// Reveal opens the mounted share in the operating system's file manager
+// (go-fileshare/automount Mounted.Reveal: argv only, no shell). It returns
+// ErrNotMounted when Options.Mount was false or the share has been stopped.
+func (s *Share) Reveal() error {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.stopped || s.mnt == nil {
+		return ErrNotMounted
+	}
+	return s.mnt.Reveal()
+}
 
 // MountPath is where the share is mounted, or "" when it is not.
 func (s *Share) MountPath() string {
@@ -391,6 +433,11 @@ func (s *Share) Stop() error {
 		close(s.stopCh)
 		<-s.done
 		err := s.loopErr
+		s.mu.Lock() // waits for a RevealPassword in flight
+		s.stopped = true
+		clear(s.pw)
+		s.pw = nil
+		s.mu.Unlock()
 		// Unmount first, while the server still answers: the client flushes
 		// what it holds through it.
 		if s.mnt != nil {

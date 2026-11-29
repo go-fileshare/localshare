@@ -4,7 +4,7 @@ go 1.27.4
 
 require (
 	github.com/cloudsoda/go-smb2 v0.0.0-20261105190815-95be04a983b8
-	github.com/go-fileshare/automount v0.1.2
+	github.com/go-fileshare/automount v0.2.0
 	github.com/go-filesystems/exfat v0.8.0
 	github.com/go-filesystems/interface v0.6.0
 	github.com/go-filesystems/smb v0.20.2
@@ -21,7 +21,7 @@ require (
 	github.com/go-freedesktop/gvfs v0.1.1 // indirect
 	github.com/go-macos/netfs v0.1.0 // indirect
 	github.com/go-macos/objc v0.12.0 // indirect
-	github.com/go-mswin/win32 v0.7.0 // indirect
+	github.com/go-mswin/win32 v0.8.0 // indirect
 	github.com/go-volumes/gpt v0.3.0 // indirect
 	github.com/go-volumes/safeio v0.1.1 // indirect
 	github.com/godbus/dbus/v5 v5.2.4 // indirect

@@ -47,6 +47,8 @@ func (s *Share) URL() string
 func (s *Share) Addr() string
 func (s *Share) User() string
 func (s *Share) MountPath() string
+func (s *Share) Reveal() error                     // open the mount in the file manager; ErrNotMounted if not mounted or stopped
+func (s *Share) RevealPassword(fn func([]byte))    // copy wiped when fn returns; not called after Stop
 func (s *Share) Done() <-chan struct{}
 func (s *Share) Err() error
 func (s *Share) Stop() error
@@ -71,9 +73,11 @@ func (s *Share) Stop() error
 - **Account.** Every share gets a random account (`UserPrefix` plus 8 base32
   characters) and a random 24-byte password. A new account per share avoids a
   stale credential in the macOS keychain (errno 80, theca v0.10.2).
-- **Password.** It is held as `[]byte`. There is no string accessor: the only
-  way out is the `Credential` sink, called once, and the slice is wiped when
-  `Serve` returns. The SMB server receives only the NT hash
+- **Password.** It is held as `[]byte`. There is no string accessor: the ways
+  out are the `Credential` sink, called once (its slice is wiped when `Serve`
+  returns), and `RevealPassword`, which hands a copy to a callback and wipes
+  it when the callback returns; the Share's own copy is wiped at `Stop`, after
+  which the callback is not called. The SMB server receives only the NT hash
   (MD4 of the UTF-16LE password), never the password. A sink that stores the
   password stores a secret: do not write it in plaintext.
 - **Signing and encryption.** Signing is always required. With `Network`,
