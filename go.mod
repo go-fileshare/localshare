@@ -5,9 +5,9 @@ go 1.27.4
 require (
 	github.com/cloudsoda/go-smb2 v0.0.0-20261105190815-95be04a983b8
 	github.com/go-fileshare/automount v0.2.0
-	github.com/go-filesystems/exfat v0.8.0
+	github.com/go-filesystems/exfat v0.9.0
 	github.com/go-filesystems/interface v0.6.0
-	github.com/go-filesystems/smb v0.20.2
+	github.com/go-filesystems/smb v0.22.0
 	github.com/go-volumes/interface v0.2.0
 	golang.org/x/crypto v0.59.0
 )
