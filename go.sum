@@ -10,10 +10,8 @@ github.com/geoffgarside/ber v1.1.0 h1:qTmFG4jJbwiSzSXoNJeHcOprVzZ8Ulde2Rrrifu5U9
 github.com/geoffgarside/ber v1.1.0/go.mod h1:jVPKeCbj6MvQZhwLYsGwaGI52oUorHoHKNecGT85ZCc=
 github.com/go-fileshare/automount v0.2.0 h1:spOA3osQJ+s5x5k6ytb6X7KZIcfL4LCQfOXkBMinQcg=
 github.com/go-fileshare/automount v0.2.0/go.mod h1:/43/mim8qEEKEmAsXgid4l8xRP90WStit02xzsTWRuE=
-github.com/go-filesystems/exfat v0.8.0 h1:HcTvyOEOYW+Omk80b7eUX6hZrz+Qju1nJldEYA1a8yc=
-github.com/go-filesystems/exfat v0.8.0/go.mod h1:/i/dFyvtTDg3N9OYOfcMorEk6ILWrDwQ4siwW3w9GiU=
-github.com/go-filesystems/go-smb2 v0.1.1 h1:Zs3iUWdWYkFRtaR65d7qCaIFSKLjldzAXd3bAU//isc=
-github.com/go-filesystems/go-smb2 v0.1.1/go.mod h1:SWukSkyWS4cWsKdR6f4RL5lPSJ2dmcr+ufKcdbntbfk=
+github.com/go-filesystems/exfat v0.9.0 h1:aMIrN6WE1Ji2v3Ag+2iPvxPrpPxfk6NHjZmpNU3hkrE=
+github.com/go-filesystems/exfat v0.9.0/go.mod h1:/i/dFyvtTDg3N9OYOfcMorEk6ILWrDwQ4siwW3w9GiU=
 github.com/go-filesystems/hostcopy v0.1.0 h1:eNOy7iGrEe7dGZQ+UhnXJraZsnT+Ht3pP3OIWy69Wq0=
 github.com/go-filesystems/hostcopy v0.1.0/go.mod h1:5HPox1vd9HgHm4tzbem2w3a/QxmM0gyxhFQmKBKMrKI=
 github.com/go-filesystems/inflight v0.6.0 h1:6JoAXtIJD5X2ewj/wf7ZuIrTgoab01VTRXgo6wlpk5o=
@@ -22,8 +20,8 @@ github.com/go-filesystems/interface v0.6.0 h1:+7nA5FHgs/B03rZ9p81bkm0+6ew9fEntTF
 github.com/go-filesystems/interface v0.6.0/go.mod h1:u9v8mvapNV8djzObwCECdyd2g6JBU6HNTR4EAqxOn6U=
 github.com/go-filesystems/kerneljudge v0.4.0 h1:XQE80TkRErFQv2xu+A8oXeQNeTd63TLgeP9lN0oAonc=
 github.com/go-filesystems/kerneljudge v0.4.0/go.mod h1:SK6ri2WMRBATCd+RUhsOn+gLCy+F41a1VGebjQECZgs=
-github.com/go-filesystems/smb v0.20.2 h1:XwlAJwcEvM6ceTBTyN2+VBVzCgY1GH+cVzZ16DhFrsQ=
-github.com/go-filesystems/smb v0.20.2/go.mod h1:osqatVW7qL6K7yGGaB8wjoDjrJFfBvO48OP9JdeXqoE=
+github.com/go-filesystems/smb v0.22.0 h1:TuRmMhCbcl7vwe6KdfQX0iD+yAA6FUQ5vrt6aokE6XE=
+github.com/go-filesystems/smb v0.22.0/go.mod h1:i6zbpsjLmKUWzDuBTsLbHnvcNrZSH+s9BXgv13/WlbY=
 github.com/go-freedesktop/gvfs v0.1.1 h1:mzp3qJq9qucK3eFeJMLuImpbXlS/cgxP41wnHBEIcpc=
 github.com/go-freedesktop/gvfs v0.1.1/go.mod h1:/2thANqVEah4mNw2WYi9oSTwjI2+GBLpxcXyikC+Ers=
 github.com/go-macos/netfs v0.1.0 h1:2ZxuEmgVPIjEqwIOdkv/j23w03QzpGToxUizmLy9mz8=
